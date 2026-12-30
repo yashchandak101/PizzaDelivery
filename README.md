@@ -1,72 +1,33 @@
 # PizzaDelivery
 
-## Overview
-PizzaDelivery is a Django-based web application that provides a seamless food delivery experience. It integrates Django Rest Framework, Celery for background task processing, Redis for caching, and Elasticsearch for search capabilities.
+A small Django app for ordering pizza and following each order's status.
 
-## Features
-- **User Authentication**: Secure login/logout using Django Rest Framework SimpleJWT.
-- **Order Management**: Users can place, track, and cancel orders.
-- **Real-time Updates**: Uses Django Channels and WebSockets for live order tracking.
-- **Search Functionality**: Implements full-text search using Elasticsearch.
-- **Task Scheduling**: Uses Celery and Django-Celery-Beat for task automation.
-- **Admin Panel**: Includes Django Jet and Grappelli for enhanced admin interface.
-- **Database Support**: Compatible with PostgreSQL and MySQL.
-- **Background Processing**: Uses Celery and RabbitMQ for handling async tasks.
+## What it does
 
-## Tech Stack
-- **Backend**: Django 5.0.2, Django Rest Framework 3.15.2
-- **Database**: PostgreSQL/MySQL
-- **Caching**: Redis
-- **Search**: Elasticsearch 8.14.0
-- **Task Queue**: Celery 5.4.0, RabbitMQ
-- **WebSockets**: Django Channels, Daphne
-- **Testing & Monitoring**: Locust for load testing, Django Debug Toolbar
-- **Automation**: Cron jobs using Django-Crontab
+- Lists the pizzas on offer and lets a signed-in user place an order.
+- Moves each order through five stages, from received to delivered. Staff change the stage in Django admin.
+- Gives every order its own page showing its current stage.
+- Pushes each status change to a Redis channel layer when the order is saved. The WebSocket consumer that reads it is in `home/consumer.py`, but its route is commented out in `pizza/asgi.py`, so the page doesn't update live yet.
 
-## Installation
-### Prerequisites
-- Python 3.10+
-- PostgreSQL/MySQL
-- Redis
-- Elasticsearch
-- RabbitMQ
+## Stack
 
-### Setup
-1. Clone the repository:
-   ```sh
-   git clone https://github.com/your-repo/pizzadelivery.git
-   cd pizzadelivery
-   ```
-2. Create a virtual environment and install dependencies:
-   ```sh
-   python -m venv venv
-   source venv/bin/activate  # On Windows use `venv\Scripts\activate`
-   pip install -r requirements.txt
-   ```
-3. Configure environment variables:
-   ```sh
-   cp .env.example .env
-   ```
-4. Run database migrations:
-   ```sh
-   python manage.py migrate
-   ```
-5. Start Redis, Celery, and Django server:
-   ```sh
-   redis-server &
-   celery -A pizzadelivery worker --loglevel=info &
-   python manage.py runserver
-   ```
+Django, Django Channels, Redis, SQLite
 
-## Usage
-- Visit `http://127.0.0.1:8000/admin/` for the admin panel.
-- API documentation available at `/api/docs/` if configured.
-- Use Postman or a frontend client to interact with the API.
+## Run it locally
 
-## Contributing
-Contributions are welcome! To contribute:
-1. Fork the repository.
-2. Create a new branch (`git checkout -b feature-branch`).
-3. Make your changes and commit (`git commit -m 'Add new feature'`).
-4. Push to the branch (`git push origin feature-branch`).
-5. Open a Pull Request.
+You need Python 3.10 or newer, and Redis on `localhost:6379`.
+
+```sh
+git clone https://github.com/yashchandak101/PizzaDelivery.git
+cd PizzaDelivery/Pizza
+python -m venv venv
+source venv/bin/activate   # Windows: venv\Scripts\activate
+pip install "django>=5.0,<6" channels channels-redis
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+`requirements.txt` is a full freeze of the original environment and lists packages this app doesn't use, so the command above installs only what it needs.
+
+Sign in at `http://127.0.0.1:8000/admin/`, add a few pizzas, then order from `http://127.0.0.1:8000/`.
